@@ -1,4 +1,5 @@
-import calendar, html, json, pathlib, re, time
+import calendar, html, json, pathlib, re, time, urllib.request
+from concurrent.futures import ThreadPoolExecutor
 import feedparser
 
 H = "https://www.thehindu.com/"
@@ -27,7 +28,7 @@ FEEDS = [
     ("https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3", "Government", None),
     ("https://timesofindia.indiatimes.com/rssfeedstopstories.cms", "India", None),
     ("https://feeds.feedburner.com/ndtvnews-top-stories", "India", None),
-    ("https://indianexpress.com/feed/", "India", None),
+    ("https://indianexpress.com/section/india/feed/", "India", None),
     ("https://www.hindustantimes.com/feeds/rss/india-news/rssfeed.xml", "India", None),
     ("https://www.indiatoday.in/rss/home", "India", None),
     ("https://www.news18.com/rss/india.xml", "India", None),
@@ -100,6 +101,20 @@ for url, section, state in FEEDS:
         states |= {s for s, c in CITIES.items() if any(has(x, text) for x in c.split(","))}
         item["topics"] = sorted(tags | set(item["topics"]))
         item["states"] = sorted(states | set(item["states"]))
+
+def check_picture(item):
+    if not item["image"]:
+        return
+    try:  # keep the picture only if it really opens
+        request = urllib.request.Request(item["image"], headers={"User-Agent": "Mozilla/5.0 (news reader)"})
+        with urllib.request.urlopen(request, timeout=8) as reply:
+            if not reply.headers.get_content_type().startswith("image/"):
+                item["image"] = ""
+    except Exception:
+        item["image"] = ""
+
+with ThreadPoolExecutor(20) as pool:
+    list(pool.map(check_picture, fresh.values()))
 
 path = pathlib.Path("news.json")
 items = json.loads(path.read_text()) if path.exists() else {}

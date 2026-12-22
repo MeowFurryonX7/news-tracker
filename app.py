@@ -39,7 +39,7 @@ states = sorted({s for i in items.values() for s in i["states"]})
 state = left.selectbox("State", ["All states"] + states, key="state")
 search = right.text_input("Search").lower()
 
-cards = []
+pictured, plain = [], []
 for link, i in sorted(items.items(), key=lambda x: x[1]["time"], reverse=True):
     if section not in (None, "Top stories") and section not in i["topics"]:
         continue
@@ -50,17 +50,19 @@ for link, i in sorted(items.items(), key=lambda x: x[1]["time"], reverse=True):
     if search not in i["title"].lower():
         continue
     when = datetime.fromtimestamp(i["time"], IST).strftime("%d %b, %H:%M")
-    lead = "" if cards else " lead"
     photo = ""
+    lead = ""
     if i.get("image"):
         photo = f"<img src='{html.escape(i['image'])}' alt='' loading='lazy' referrerpolicy='no-referrer'>"
-    cards.append(
+        lead = "" if pictured else " lead"
+    (pictured if photo else plain).append(
         f"<div class='story{lead}'>{photo}<a href='{html.escape(link)}' target='_blank'>{html.escape(i['title'])}</a>"
         f"<p>{html.escape(i.get('summary', ''))}</p><small>{i.get('source', '')}, {when}</small></div>")
-    if len(cards) == 60:
+    if len(pictured) + len(plain) == 90:
         break
 
-if cards:
-    st.html("<div class='grid'>" + "".join(cards) + "</div>")
-else:
+for block in (pictured, plain):
+    if block:
+        st.html("<div class='grid'>" + "".join(block) + "</div>")
+if not pictured and not plain:
     st.info("No stories here yet. Try another section or state.")
