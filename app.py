@@ -62,10 +62,9 @@ top = st.pills("Main topics", MAIN, key="main", on_change=choose, args=("more",)
 extra = st.pills("More topics", MORE, key="more", on_change=choose, args=("main",), label_visibility="collapsed")
 section = top or extra
 
-_, left, right = st.columns([2, 1, 1])
+left, _ = st.columns([1, 3])
 states = sorted({s for i in items.values() for s in i["states"]})
 state = left.selectbox("State", ["All states"] + states, key="state", label_visibility="collapsed")
-search = right.text_input("Search", placeholder="🔍 Search news", label_visibility="collapsed").lower()
 
 pictured, plain = [], []
 for link, i in sorted(items.items(), key=lambda x: x[1]["time"], reverse=True):
@@ -74,8 +73,6 @@ for link, i in sorted(items.items(), key=lambda x: x[1]["time"], reverse=True):
     if state != "All states" and state not in i["states"]:
         continue
     if re.search(r"[\u0900-\u0D7F]", i["title"]):  # skip Hindi and other Indian scripts
-        continue
-    if search not in i["title"].lower():
         continue
     when = datetime.fromtimestamp(i["time"], IST).strftime("%d %b, %H:%M")
     photo = ""
