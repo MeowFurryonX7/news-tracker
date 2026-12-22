@@ -22,7 +22,9 @@ st.html("""<style>
 .story a:hover{color:#ff4d52;text-decoration:underline}
 .story p{margin:6px 0;color:#fff}
 .story small{color:#ff4d52}
+.story img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block;margin-bottom:8px}
 .lead{grid-column:1/-1}
+.lead img{max-height:420px}
 .lead a{font-size:clamp(1.6rem,4vw,2.5rem)}
 </style>""")
 st.html(f"<div class='mast'><h1>{NAME}</h1><p>{TAGLINE}</p></div>")
@@ -48,8 +50,11 @@ for link, i in sorted(items.items(), key=lambda x: x[1]["time"], reverse=True):
         continue
     when = datetime.fromtimestamp(i["time"], IST).strftime("%d %b, %H:%M")
     lead = "" if cards else " lead"
+    photo = ""
+    if i.get("image"):
+        photo = f"<img src='{html.escape(i['image'])}' alt='' loading='lazy' referrerpolicy='no-referrer'>"
     cards.append(
-        f"<div class='story{lead}'><a href='{html.escape(link)}' target='_blank'>{html.escape(i['title'])}</a>"
+        f"<div class='story{lead}'>{photo}<a href='{html.escape(link)}' target='_blank'>{html.escape(i['title'])}</a>"
         f"<p>{html.escape(i.get('summary', ''))}</p><small>{i.get('source', '')}, {when}</small></div>")
     if len(cards) == 60:
         break

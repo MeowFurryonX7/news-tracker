@@ -29,6 +29,12 @@ FEEDS = [
 KEYWORDS = {
     "Money": "RBI,repo rate,inflation,interest rate,rupee",
     "Government": "cabinet,parliament,Lok Sabha,Rajya Sabha,ministry,Centre,assembly",
+    "Sports": "cricket,football,hockey,tennis,badminton,chess,IPL,match,tournament,medal,Olympics",
+    "Cinema": "film,films,movie,cinema,box office,actor,actress",
+    "Music": "music,album,singer,song,concert,composer",
+    "Entertainment": "film,films,movie,cinema,actor,actress,music,singer,concert,OTT,web series",
+    "Business": "company,market,shares,investment,industry,startup",
+    "Technology": "technology,AI,software,smartphone,internet",
     "Buzz": "rumour,rumours,gossip,dating,wedding,divorce,teaser,trailer",
 }
 STATES = ("Arunachal Pradesh,Assam,Bihar,Chhattisgarh,Goa,Gujarat,Haryana,Himachal Pradesh,"
@@ -36,6 +42,30 @@ STATES = ("Arunachal Pradesh,Assam,Bihar,Chhattisgarh,Goa,Gujarat,Haryana,Himach
           "Punjab,Rajasthan,Sikkim,Tripura,Uttar Pradesh,Uttarakhand,West Bengal,Delhi,"
           "Jammu and Kashmir,Ladakh,Puducherry,Tamil Nadu,Kerala,Karnataka,Andhra Pradesh,Telangana,"
           "Chandigarh,Lakshadweep,Andaman and Nicobar,Dadra and Nagar Haveli").split(",")
+
+CITIES = {
+    "Tamil Nadu": "Chennai,Coimbatore,Madurai,Tiruchi,Salem",
+    "Kerala": "Kochi,Thiruvananthapuram,Kozhikode",
+    "Karnataka": "Bengaluru,Mysuru,Mangaluru",
+    "Andhra Pradesh": "Visakhapatnam,Vijayawada,Tirupati",
+    "Telangana": "Hyderabad,Warangal",
+    "Maharashtra": "Mumbai,Pune,Nagpur",
+    "Gujarat": "Ahmedabad,Surat",
+    "West Bengal": "Kolkata",
+    "Uttar Pradesh": "Lucknow,Varanasi,Noida",
+    "Rajasthan": "Jaipur",
+    "Bihar": "Patna",
+    "Madhya Pradesh": "Bhopal,Indore",
+}
+
+def picture(e):
+    for m in e.get("media_content", []) + e.get("media_thumbnail", []):
+        if m.get("url", "").startswith("https://"):
+            return m["url"]
+    for m in e.get("links", []):
+        if m.get("type", "").startswith("image") and m.get("href", "").startswith("https://"):
+            return m["href"]
+    return ""
 
 def has(word, text):
     return re.search(rf"\b{re.escape(word)}\b", text, re.I)
@@ -52,11 +82,12 @@ for url, section, state in FEEDS:
         text = title + " " + summary
         date = e.get("published_parsed")
         item = fresh.setdefault(link, {
-            "title": title, "summary": summary[:160], "topics": [], "states": [],
+            "title": title, "summary": summary[:160], "image": picture(e), "topics": [], "states": [],
             "source": "The Hindu" if url.startswith(H) else "BBC" if url.startswith(B) else "PIB",
             "time": calendar.timegm(date) if date else time.time()})
         tags = {section} | {t for t, w in KEYWORDS.items() if any(has(x, text) for x in w.split(","))}
         states = {s for s in STATES if has(s, text)} | ({state} if state else set())
+        states |= {s for s, c in CITIES.items() if any(has(x, text) for x in c.split(","))}
         item["topics"] = sorted(tags | set(item["topics"]))
         item["states"] = sorted(states | set(item["states"]))
 
