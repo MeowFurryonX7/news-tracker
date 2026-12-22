@@ -3,7 +3,7 @@ from datetime import datetime, timedelta, timezone
 import streamlit as st
 
 NAME = "World's Dispatch"                  # change your brand name here
-TAGLINE = "Every state. Every story."
+TAGLINE = "Global Facts. Delivered Daily."
 SECTIONS = ["Top stories", "India", "States", "World", "Government", "Money", "Business",
             "Sports", "Cinema", "Music", "Entertainment", "Buzz", "Technology",
             "Health", "Science", "Education", "Jobs", "Weather", "Crime", "Environment"]
