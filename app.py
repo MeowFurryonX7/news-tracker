@@ -3,7 +3,7 @@ from datetime import datetime, timedelta, timezone
 import streamlit as st
 
 NAME = "World's Dispatch"                  # change your brand name here
-TAGLINE = "Global Facts. Delivered Daily."
+TAGLINE = "Every state. Every story."
 SECTIONS = ["Top stories", "India", "States", "World", "Government", "Money", "Business",
             "Sports", "Cinema", "Music", "Entertainment", "Buzz", "Technology",
             "Health", "Science", "Education", "Jobs", "Weather", "Crime", "Environment"]
@@ -25,6 +25,9 @@ div[data-testid="stButtonGroup"] button p{font:600 1rem Mukta,sans-serif}
 .st-key-more button p{font-weight:400;font-size:.9rem}
 div[data-testid="stButtonGroup"] button:hover{color:#ff4d52}
 button[data-testid="stBaseButton-pillsActive"]{background:#fff!important;color:#D71920!important}
+.st-key-state div[data-baseweb="select"]>div,div[data-testid="stTextInput"] div[data-baseweb="input"]{
+ background:#111;border:1px solid #333;border-radius:999px;font-size:.9rem}
+div[data-testid="stTextInput"] input{background:transparent}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px;margin-bottom:10px}
 a.story{display:flex;flex-direction:column;background:#111;border:1px solid #262626;border-radius:16px;
  overflow:hidden;text-decoration:none;font-family:Mukta,sans-serif;transition:transform .2s,border-color .2s}
@@ -59,10 +62,10 @@ top = st.pills("Main topics", MAIN, key="main", on_change=choose, args=("more",)
 extra = st.pills("More topics", MORE, key="more", on_change=choose, args=("main",), label_visibility="collapsed")
 section = top or extra
 
-left, right = st.columns(2)
+_, left, right = st.columns([2, 1, 1])
 states = sorted({s for i in items.values() for s in i["states"]})
-state = left.selectbox("State", ["All states"] + states, key="state")
-search = right.text_input("Search").lower()
+state = left.selectbox("State", ["All states"] + states, key="state", label_visibility="collapsed")
+search = right.text_input("Search", placeholder="🔍 Search news", label_visibility="collapsed").lower()
 
 pictured, plain = [], []
 for link, i in sorted(items.items(), key=lambda x: x[1]["time"], reverse=True):
