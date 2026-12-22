@@ -38,6 +38,13 @@ SOURCES = {"thehindu": "The Hindu", "bbci": "BBC", "pib.gov": "PIB", "timesofind
            "ndtv": "NDTV", "indianexpress": "Indian Express", "hindustantimes": "Hindustan Times",
            "indiatoday": "India Today", "news18": "News18", "aljazeera": "Al Jazeera"}
 KEYWORDS = {
+    "Health": "health,hospital,doctors,disease,vaccine,medical",
+    "Science": "science,scientists,ISRO,NASA,space,research",
+    "Education": "school,schools,college,university,students,exam,exams",
+    "Jobs": "jobs,recruitment,hiring,vacancies,employment,layoffs",
+    "Weather": "weather,rain,rainfall,IMD,cyclone,heatwave,snow",
+    "Crime": "police,arrested,murder,theft,fraud,court",
+    "Environment": "climate,pollution,forest,wildlife,environment",
     "Money": "RBI,repo rate,inflation,interest rate,rupee",
     "Government": "cabinet,parliament,Lok Sabha,Rajya Sabha,ministry,Centre,assembly",
     "Sports": "cricket,football,hockey,tennis,badminton,chess,IPL,match,tournament,medal,Olympics",
