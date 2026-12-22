@@ -3,7 +3,7 @@ from datetime import datetime, timedelta, timezone
 import streamlit as st
 
 NAME = "World's Dispatch"                  # change your brand name here
-TAGLINE = "Every state. Every story."
+TAGLINE = "Global Facts. Delivered Daily."
 SECTIONS = ["Top stories", "India", "States", "World", "Government", "Money", "Business",
             "Sports", "Cinema", "Music", "Entertainment", "Buzz", "Technology",
             "Health", "Science", "Education", "Jobs", "Weather", "Crime", "Environment"]
@@ -13,9 +13,9 @@ st.set_page_config(page_title=NAME, page_icon="🌍", layout="wide")
 st.html("""<style>
 @import url('https://fonts.googleapis.com/css2?family=Mukta:wght@400;600&family=Newsreader:wght@600;700&display=swap');
 .stApp,header[data-testid="stHeader"]{background:#000;color:#fff}
-.block-container{max-width:1600px;padding:3rem 1rem}
-.mast{text-align:center;padding:12px 0 16px;border-bottom:3px solid #D71920}
-.mast h1{font:700 clamp(2rem,7vw,3.8rem) Newsreader,serif;color:#fff;margin:0;padding:0}
+.block-container{max-width:1600px;padding:2.2rem 1rem 1rem}
+.mast{text-align:center;padding:0 0 4px;border-bottom:3px solid #D71920}
+.mast h1{font:700 clamp(1.8rem,6vw,2.6rem) Newsreader,serif;color:#fff;margin:0;padding:0}
 .mast p{font-family:Mukta,sans-serif;margin:0;color:#ff4d52}
 .st-key-main{background:#2a0b0d;padding:0 8px;border-radius:6px}
 .st-key-more{border-bottom:1px solid #333;padding:0 8px 6px}
@@ -29,21 +29,21 @@ button[data-testid="stBaseButton-pillsActive"]{background:#fff!important;color:#
  background:#111;border:1px solid #333;border-radius:999px;font-size:.9rem}
 div[data-testid="stTextInput"] input{background:transparent}
 @media(max-width:640px){.st-key-layout [data-testid="stColumn"]:nth-of-type(2){order:-1}}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px;margin-bottom:10px}
-a.story{display:flex;flex-direction:column;background:#111;border:1px solid #262626;border-radius:16px;
- overflow:hidden;text-decoration:none;font-family:Mukta,sans-serif;transition:transform .2s,border-color .2s}
-a.story:hover{transform:translateY(-4px);border-color:#D71920}
-.story img{width:100%;aspect-ratio:16/9;object-fit:cover}
-.text{display:flex;flex-direction:column;gap:6px;padding:14px 16px}
-.text b{font:600 1.2rem/1.3 Newsreader,serif;color:#fff}
-.text span{color:#c4c4c4;font-size:.95rem;line-height:1.45}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:10px}
+a.story{display:flex;gap:12px;align-items:center;min-height:104px;box-sizing:border-box;padding:8px;background:#111;
+ border:1px solid #262626;border-radius:12px;text-decoration:none;font-family:Mukta,sans-serif}
+a.story:hover{border-color:#D71920}
+.story img{width:128px;height:86px;flex:0 0 auto;object-fit:cover;border-radius:8px}
+.text{display:flex;flex-direction:column;gap:3px;min-width:0}
 .text small{color:#ff4d52}
-@media(min-width:760px){
- a.lead{grid-column:1/-1;flex-direction:row}
- .lead img{width:58%}
- .lead .text{justify-content:center;padding:28px}
- .lead b{font-size:2.1rem}
-}
+.text b,.text span{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+.text b{font:600 1.02rem/1.3 Newsreader,serif;color:#fff;-webkit-line-clamp:3}
+.text span{display:none;color:#c4c4c4;line-height:1.4;-webkit-line-clamp:2}
+a.lead{grid-column:1/-1;padding:10px}
+.lead img{width:40%;height:190px}
+.lead b{font-size:1.5rem}
+.lead span{display:-webkit-box}
+@media(max-width:640px){.story img{width:100px;height:76px}.lead img{height:130px}.lead b{font-size:1.1rem}.lead span{display:none}}
 </style>""")
 st.html(f"<div class='mast'><h1>{NAME}</h1><p>{TAGLINE}</p></div>")
 
@@ -77,18 +77,16 @@ for link, i in sorted(items.items(), key=lambda x: x[1]["time"], reverse=True):
         continue
     when = datetime.fromtimestamp(i["time"], IST).strftime("%d %b, %H:%M")
     photo = ""
-    lead = ""
     if i.get("image"):
         photo = f"<img src='{html.escape(i['image'])}' alt='' loading='lazy' referrerpolicy='no-referrer'>"
-        lead = "" if pictured else " lead"
     (pictured if photo else plain).append(
-        f"<a class='story{lead}' href='{html.escape(link)}' target='_blank' rel='noopener'>{photo}"
+        f"<a class='story' href='{html.escape(link)}' target='_blank' rel='noopener'>{photo}"
         f"<span class='text'><small>{i.get('source', '')} · {when}</small>"
         f"<b>{html.escape(i['title'])}</b><span>{html.escape(i.get('summary', ''))}</span></span></a>")
     if len(pictured) + len(plain) == 90:
         break
 
-def market(tabs, height=520):  # free live widget from TradingView
+def market(tabs, height=460):  # free live widget from TradingView
     settings = {"colorTheme": "dark", "isTransparent": True, "showChart": False, "showSymbolLogo": False,
                 "locale": "en", "width": "100%", "height": height,
                 "tabs": [{"title": t, "symbols": [{"s": code, "d": name} for code, name in rows]}
@@ -116,9 +114,10 @@ with rates:
                       ("FX_IDC:AEDINR", "UAE dirham"), ("FX_IDC:SGDINR", "Singapore dollar"),
                       ("FX_IDC:JPYINR", "Japanese yen")]})
 
+stories = (pictured + plain)[:60]
 with news:
-    for block in (pictured, plain):
-        if block:
-            st.html("<div class='grid'>" + "".join(block) + "</div>")
-    if not pictured and not plain:
+    if stories:
+        stories[0] = stories[0].replace("class='story'", "class='story lead'", 1)
+        st.html("<div class='grid'>" + "".join(stories) + "</div>")
+    else:
         st.info("No stories here yet. Try another section or state.")
