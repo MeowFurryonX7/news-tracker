@@ -25,7 +25,17 @@ FEEDS = [
     (B + "news/entertainment_and_arts/rss.xml", "Entertainment", None),
     (B + "news/technology/rss.xml", "Technology", None),
     ("https://pib.gov.in/RssMain.aspx?ModId=6&Lang=1&Regid=3", "Government", None),
+    ("https://timesofindia.indiatimes.com/rssfeedstopstories.cms", "India", None),
+    ("https://feeds.feedburner.com/ndtvnews-top-stories", "India", None),
+    ("https://indianexpress.com/feed/", "India", None),
+    ("https://www.hindustantimes.com/feeds/rss/india-news/rssfeed.xml", "India", None),
+    ("https://www.indiatoday.in/rss/home", "India", None),
+    ("https://www.news18.com/rss/india.xml", "India", None),
+    ("https://www.aljazeera.com/xml/rss/all.xml", "World", None),
 ]
+SOURCES = {"thehindu": "The Hindu", "bbci": "BBC", "pib.gov": "PIB", "timesofindia": "Times of India",
+           "ndtv": "NDTV", "indianexpress": "Indian Express", "hindustantimes": "Hindustan Times",
+           "indiatoday": "India Today", "news18": "News18", "aljazeera": "Al Jazeera"}
 KEYWORDS = {
     "Money": "RBI,repo rate,inflation,interest rate,rupee",
     "Government": "cabinet,parliament,Lok Sabha,Rajya Sabha,ministry,Centre,assembly",
@@ -73,7 +83,7 @@ def has(word, text):
 fresh = {}
 for url, section, state in FEEDS:
     feed = feedparser.parse(url, agent="Mozilla/5.0 (news reader)")
-    print(section, state or "", len(feed.entries))
+    print(next(n for k, n in SOURCES.items() if k in url), section, state or "", len(feed.entries))
     for e in feed.entries:
         link, title = e.get("link"), e.get("title")
         if not link or not title:
@@ -83,7 +93,7 @@ for url, section, state in FEEDS:
         date = e.get("published_parsed")
         item = fresh.setdefault(link, {
             "title": title, "summary": summary[:160], "image": picture(e), "topics": [], "states": [],
-            "source": "The Hindu" if url.startswith(H) else "BBC" if url.startswith(B) else "PIB",
+            "source": next(name for key, name in SOURCES.items() if key in url),
             "time": calendar.timegm(date) if date else time.time()})
         tags = {section} | {t for t, w in KEYWORDS.items() if any(has(x, text) for x in w.split(","))}
         states = {s for s in STATES if has(s, text)} | ({state} if state else set())

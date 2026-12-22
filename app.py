@@ -32,10 +32,11 @@ st.html(f"<div class='mast'><h1>{NAME}</h1><p>{TAGLINE}</p></div>")
 with open("news.json") as f:
     items = json.load(f)
 
-section = st.pills("Section", SECTIONS, default="Top stories", label_visibility="collapsed")
+section = st.pills("Section", SECTIONS, default="Top stories", label_visibility="collapsed",
+                   on_change=lambda: st.session_state.update(state="All states"))
 left, right = st.columns(2)
 states = sorted({s for i in items.values() for s in i["states"]})
-state = left.selectbox("State", ["All states"] + states)
+state = left.selectbox("State", ["All states"] + states, key="state")
 search = right.text_input("Search").lower()
 
 cards = []
