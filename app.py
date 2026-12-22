@@ -3,7 +3,7 @@ from datetime import datetime, timedelta, timezone
 import streamlit as st
 
 NAME = "World's Dispatch"                  # change your brand name here
-TAGLINE = "Global Facts. Delivered Daily."
+TAGLINE = "Every state. Every story."
 SECTIONS = ["Top stories", "India", "States", "World", "Government", "Money", "Business",
             "Sports", "Cinema", "Music", "Entertainment", "Buzz", "Technology",
             "Health", "Science", "Education", "Jobs", "Weather", "Crime", "Environment"]
@@ -13,7 +13,7 @@ st.set_page_config(page_title=NAME, page_icon="🌍", layout="wide")
 st.html("""<style>
 @import url('https://fonts.googleapis.com/css2?family=Mukta:wght@400;600&family=Newsreader:wght@600;700&display=swap');
 .stApp,header[data-testid="stHeader"]{background:#000;color:#fff}
-.block-container{max-width:1140px;padding:3rem 1rem}
+.block-container{max-width:1600px;padding:3rem 1rem}
 .mast{text-align:center;padding:12px 0 16px;border-bottom:3px solid #D71920}
 .mast h1{font:700 clamp(2rem,7vw,3.8rem) Newsreader,serif;color:#fff;margin:0;padding:0}
 .mast p{font-family:Mukta,sans-serif;margin:0;color:#ff4d52}
@@ -28,6 +28,7 @@ button[data-testid="stBaseButton-pillsActive"]{background:#fff!important;color:#
 .st-key-state div[data-baseweb="select"]>div,div[data-testid="stTextInput"] div[data-baseweb="input"]{
  background:#111;border:1px solid #333;border-radius:999px;font-size:.9rem}
 div[data-testid="stTextInput"] input{background:transparent}
+@media(max-width:640px){.st-key-layout [data-testid="stColumn"]:nth-of-type(2){order:-1}}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px;margin-bottom:10px}
 a.story{display:flex;flex-direction:column;background:#111;border:1px solid #262626;border-radius:16px;
  overflow:hidden;text-decoration:none;font-family:Mukta,sans-serif;transition:transform .2s,border-color .2s}
@@ -87,8 +88,37 @@ for link, i in sorted(items.items(), key=lambda x: x[1]["time"], reverse=True):
     if len(pictured) + len(plain) == 90:
         break
 
-for block in (pictured, plain):
-    if block:
-        st.html("<div class='grid'>" + "".join(block) + "</div>")
-if not pictured and not plain:
-    st.info("No stories here yet. Try another section or state.")
+def market(tabs, height=520):  # free live widget from TradingView
+    settings = {"colorTheme": "dark", "isTransparent": True, "showChart": False, "showSymbolLogo": False,
+                "locale": "en", "width": "100%", "height": height,
+                "tabs": [{"title": t, "symbols": [{"s": code, "d": name} for code, name in rows]}
+                         for t, rows in tabs.items()]}
+    st.iframe(
+        "<div class='tradingview-widget-container'><div class='tradingview-widget-container__widget'></div>"
+        "<script src='https://s3.tradingview.com/external-embedding/embed-widget-market-overview.js' async>"
+        + json.dumps(settings) + "</script></div>", height=height + 20)
+
+with st.container(key="layout"):
+    stocks, news, rates = st.columns([1.1, 3, 1.1])
+
+with stocks:
+    st.markdown("**Stock markets**")
+    market({"India": [("BSE:SENSEX", "Sensex"), ("BSE:RELIANCE", "Reliance"), ("BSE:TCS", "TCS"),
+                      ("BSE:HDFCBANK", "HDFC Bank"), ("BSE:INFY", "Infosys"), ("BSE:SBIN", "SBI")],
+            "World": [("FOREXCOM:SPXUSD", "S&P 500"), ("FOREXCOM:NSXUSD", "Nasdaq 100"),
+                      ("FOREXCOM:DJI", "Dow Jones"), ("BITSTAMP:BTCUSD", "Bitcoin")]})
+
+with rates:
+    st.markdown("**Metals and currency**")
+    market({"Metals": [("OANDA:XAUUSD", "Gold $/oz"), ("OANDA:XAGUSD", "Silver $/oz"),
+                       ("OANDA:XPTUSD", "Platinum $/oz")],
+            "Rupee": [("FX_IDC:USDINR", "US dollar"), ("FX_IDC:EURINR", "Euro"), ("FX_IDC:GBPINR", "Pound"),
+                      ("FX_IDC:AEDINR", "UAE dirham"), ("FX_IDC:SGDINR", "Singapore dollar"),
+                      ("FX_IDC:JPYINR", "Japanese yen")]})
+
+with news:
+    for block in (pictured, plain):
+        if block:
+            st.html("<div class='grid'>" + "".join(block) + "</div>")
+    if not pictured and not plain:
+        st.info("No stories here yet. Try another section or state.")
