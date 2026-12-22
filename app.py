@@ -17,8 +17,14 @@ st.html("""<style>
 .mast{text-align:center;padding:12px 0 16px;border-bottom:3px solid #D71920}
 .mast h1{font:700 clamp(2rem,7vw,3.8rem) Newsreader,serif;color:#fff;margin:0;padding:0}
 .mast p{font-family:Mukta,sans-serif;margin:0;color:#ff4d52}
-div[data-testid="stButtonGroup"] div:has(>button){flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;padding-bottom:6px}
-div[data-testid="stButtonGroup"] button{flex:0 0 auto}
+.st-key-main{background:#2a0b0d;padding:0 8px;border-radius:6px}
+.st-key-more{border-bottom:1px solid #333;padding:0 8px 6px}
+div[data-testid="stButtonGroup"] div:has(>button){flex-wrap:wrap;gap:0}
+div[data-testid="stButtonGroup"] button{background:transparent;border:0;border-radius:0;color:#fff;margin:0;padding:8px 12px}
+div[data-testid="stButtonGroup"] button p{font:600 1rem Mukta,sans-serif}
+.st-key-more button p{font-weight:400;font-size:.9rem}
+div[data-testid="stButtonGroup"] button:hover{color:#ff4d52}
+button[data-testid="stBaseButton-pillsActive"]{background:#fff!important;color:#D71920!important}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px;margin-bottom:10px}
 a.story{display:flex;flex-direction:column;background:#111;border:1px solid #262626;border-radius:16px;
  overflow:hidden;text-decoration:none;font-family:Mukta,sans-serif;transition:transform .2s,border-color .2s}
@@ -40,8 +46,19 @@ st.html(f"<div class='mast'><h1>{NAME}</h1><p>{TAGLINE}</p></div>")
 with open("news.json") as f:
     items = json.load(f)
 
-section = st.pills("Section", SECTIONS, default="Top stories", label_visibility="collapsed",
-                   on_change=lambda: st.session_state.update(state="All states"))
+MAIN = ["Top stories", "India", "States", "World", "Government", "Money", "Business",
+        "Sports", "Cinema", "Entertainment", "Technology"]
+MORE = [x for x in SECTIONS if x not in MAIN]
+st.session_state.setdefault("main", "Top stories")
+
+def choose(other):  # one topic at a time, and reset the state
+    st.session_state[other] = None
+    st.session_state["state"] = "All states"
+
+top = st.pills("Main topics", MAIN, key="main", on_change=choose, args=("more",), label_visibility="collapsed")
+extra = st.pills("More topics", MORE, key="more", on_change=choose, args=("main",), label_visibility="collapsed")
+section = top or extra
+
 left, right = st.columns(2)
 states = sorted({s for i in items.values() for s in i["states"]})
 state = left.selectbox("State", ["All states"] + states, key="state")
