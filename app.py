@@ -4,26 +4,29 @@ import streamlit as st
 
 NAME = "World's Dispatch"                  # change your brand name here
 TAGLINE = "Global Facts. Delivered Daily."
-SECTIONS = ["Top stories", "India", "States", "World", "Government", "Money", "Business",
-            "Sports", "Cinema", "Music", "Entertainment", "Buzz", "Technology",
-            "Health", "Science", "Education", "Jobs", "Weather", "Crime", "Environment"]
+MAIN = ["Top stories", "India", "States", "World", "Government", "Politics", "Money", "Business",
+        "Sports", "Cinema", "Entertainment", "Technology"]
+MORE = ["Music", "Buzz", "Health", "Science", "Education", "Jobs", "Weather", "Crime", "Environment",
+        "Auto", "Travel", "Lifestyle"]
 IST = timezone(timedelta(hours=5, minutes=30))
 
 st.set_page_config(page_title=NAME, page_icon="🌍", layout="wide")
 st.html("""<style>
-@import url('https://fonts.googleapis.com/css2?family=Mukta:wght@400;600&family=Newsreader:wght@600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Mukta:wght@400;600&family=Newsreader:wght@600;700&display=swap');
 .stApp,header[data-testid="stHeader"]{background:#000;color:#fff}
 .block-container{max-width:1200px;padding:4rem 1rem 2rem}
 .mast{text-align:center}
-.mast h1{font:700 clamp(1.9rem,6vw,2.8rem)/1.25 Newsreader,serif;color:#fff;margin:0;padding:0}
+.mast h1{font:400 clamp(2.6rem,10vw,5.2rem)/1.15 UnifrakturMaguntia,serif;color:#fff;margin:0 0 6px;padding:0;letter-spacing:.01em}
 .mast p{font-family:Mukta,sans-serif;margin:0;color:#ff4d52}
-.st-key-main{background:#2a0b0d;padding:0 8px;border-radius:6px}
-.st-key-more{border-bottom:1px solid #333;padding:0 8px 6px}
-div[data-testid="stButtonGroup"] div:has(>button){flex-wrap:wrap;gap:0}
-div[data-testid="stButtonGroup"] button{background:transparent;border:0;border-radius:0;color:#fff;margin:0;padding:8px 12px}
-div[data-testid="stButtonGroup"] button p{font:600 1rem Mukta,sans-serif}
-.st-key-more button p{font-weight:400;font-size:.9rem}
-div[data-testid="stButtonGroup"] button:hover{color:#ff4d52}
+.st-key-main,.st-key-more{width:100%!important;background:#2a0b0d}
+.st-key-main{border-radius:8px 8px 0 0;border-bottom:1px solid #5a1a1d;margin-bottom:-1rem}
+.st-key-more{border-radius:0 0 8px 8px}
+.st-key-main div,.st-key-more div{width:100%;max-width:100%}
+.st-key-main div:has(>button),.st-key-more div:has(>button){display:flex;flex-wrap:wrap;gap:0}
+.st-key-main button,.st-key-more button{flex:1 1 auto;justify-content:center;background:transparent;border:0;border-radius:0;color:#fff;margin:0;padding:9px 8px}
+.st-key-main button div,.st-key-more button div{width:auto}
+.st-key-main button p,.st-key-more button p{font:600 .98rem Mukta,sans-serif;white-space:nowrap}
+.st-key-main button:hover,.st-key-more button:hover{color:#ff4d52}
 button[data-testid="stBaseButton-pillsActive"]{background:#fff!important;color:#D71920!important}
 .st-key-state div[data-baseweb="select"]>div,div[data-testid="stTextInput"] div[data-baseweb="input"]{
  background:#111;border:1px solid #333;border-radius:999px;font-size:.9rem}
@@ -63,9 +66,6 @@ st.iframe("<div class='tradingview-widget-container'><div class='tradingview-wid
 with open("news.json") as f:
     items = json.load(f)
 
-MAIN = ["Top stories", "India", "States", "World", "Government", "Money", "Business",
-        "Sports", "Cinema", "Entertainment", "Technology"]
-MORE = [x for x in SECTIONS if x not in MAIN]
 st.session_state.setdefault("main", "Top stories")
 
 def choose(other):  # one topic at a time, and reset the state

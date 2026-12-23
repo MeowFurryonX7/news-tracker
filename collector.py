@@ -38,6 +38,10 @@ SOURCES = {"thehindu": "The Hindu", "bbci": "BBC", "pib.gov": "PIB", "timesofind
            "ndtv": "NDTV", "indianexpress": "Indian Express", "hindustantimes": "Hindustan Times",
            "indiatoday": "India Today", "news18": "News18", "aljazeera": "Al Jazeera"}
 KEYWORDS = {
+    "Politics": "election,elections,BJP,Congress,minister,MLA,MP,parliament,party",
+    "Auto": "car,cars,automobile,EV,motorcycle,scooter,Maruti,Tata Motors",
+    "Travel": "travel,tourism,tourist,airport,airlines,flight,railway",
+    "Lifestyle": "lifestyle,food,fashion,fitness,recipe,wellness",
     "Health": "health,hospital,doctors,disease,vaccine,medical",
     "Science": "science,scientists,ISRO,NASA,space,research",
     "Education": "school,schools,college,university,students,exam,exams",
