@@ -13,7 +13,7 @@ IST = timezone(timedelta(hours=5, minutes=30))
 
 st.set_page_config(page_title=NAME, page_icon="🌍", layout="wide")
 st.html("""<style>
-@import url('https://fonts.googleapis.com/css2?family=Federo&family=Mukta:wght@400;600&family=Newsreader:wght@600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Federo&family=Mukta+Malar:wght@400;600&family=Mukta:wght@400;600&family=Newsreader:wght@600;700&display=swap');
 .stApp,header[data-testid="stHeader"]{background:#000;color:#fff}
 .block-container{max-width:1200px;padding:4rem 1rem 2rem}
 .mast{text-align:center}
@@ -40,7 +40,7 @@ a.card:hover{border-color:#D71920}
 .body{padding:10px 12px}
 .body small{color:#ff4d52;display:block}
 .body b,.body p{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
-.body b{font:600 1.08rem/1.35 Newsreader,serif;color:#fff;-webkit-line-clamp:3}
+.body b{font:600 1.08rem/1.35 Newsreader,'Mukta Malar',serif;color:#fff;-webkit-line-clamp:3}
 .body p{color:#bbb;font-size:.9rem;line-height:1.45;margin:6px 0 0;-webkit-line-clamp:2}
 @media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr)}}
@@ -88,29 +88,34 @@ state = left.selectbox("State", ["All states"] + states, key="state", label_visi
 def show_stories():  # refreshes by itself every minute
     items = load_news()
     st.caption("Last checked " + datetime.now(IST).strftime("%H:%M:%S") + " IST")
-    pictured, plain = [], []
+    tamil, pictured, plain = [], [], []
     for link, i in sorted(items.items(), key=lambda x: x[1]["time"], reverse=True):
         if section not in (None, "Top stories") and section not in i["topics"]:
             continue
         if state != "All states" and state not in i["states"]:
             continue
-        if re.search(r"[\u0900-\u0D7F]", i["title"]):  # skip Hindi and other Indian scripts
+        is_tamil = i.get("lang") == "ta"
+        if is_tamil and state != "Tamil Nadu":  # Tamil news appears only under Tamil Nadu
+            continue
+        if not is_tamil and re.search(r"[\u0900-\u0D7F]", i["title"]):  # otherwise English only
             continue
         when = datetime.fromtimestamp(i["time"], IST).strftime("%d %b, %H:%M")
         photo = ""
         if i.get("image"):
             photo = f"<img src='{html.escape(i['image'])}' alt='' loading='lazy' referrerpolicy='no-referrer'>"
-        (pictured if photo else plain).append(
+        (tamil if is_tamil else pictured if photo else plain).append(
             f"<a class='card' href='{html.escape(link)}' target='_blank' rel='noopener'>{photo}"
             f"<div class='body'><small>{i.get('source', '')} · {when}</small>"
             f"<b>{html.escape(i['title'])}</b><p>{html.escape(i.get('summary', ''))}</p></div></a>")
-        if len(pictured) + len(plain) == 90:
-            break
-
+    if tamil:
+        st.subheader("Tamil news")
+        st.html("<div class='grid'>" + "".join(tamil[:60]) + "</div>")
     stories = (pictured + plain)[:60]
+    if stories and tamil:
+        st.subheader("In English")
     if stories:
         st.html("<div class='grid'>" + "".join(stories) + "</div>")
-    else:
+    elif not tamil:
         st.info("No stories here yet. Try another section or state.")
 
 show_stories()
