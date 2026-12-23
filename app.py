@@ -1,6 +1,7 @@
 import html, json, re
 from datetime import datetime, timedelta, timezone
 import streamlit as st
+import collector
 
 NAME = "World's Dispatch"                  # change your brand name here
 TAGLINE = "Global Facts. Delivered Daily."
@@ -12,11 +13,11 @@ IST = timezone(timedelta(hours=5, minutes=30))
 
 st.set_page_config(page_title=NAME, page_icon="🌍", layout="wide")
 st.html("""<style>
-@import url('https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Mukta:wght@400;600&family=Newsreader:wght@600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Federo&family=Mukta:wght@400;600&family=Newsreader:wght@600;700&display=swap');
 .stApp,header[data-testid="stHeader"]{background:#000;color:#fff}
 .block-container{max-width:1200px;padding:4rem 1rem 2rem}
 .mast{text-align:center}
-.mast h1{font:400 clamp(2.6rem,10vw,5.2rem)/1.15 UnifrakturMaguntia,serif;color:#fff;margin:0 0 6px;padding:0;letter-spacing:.01em}
+.mast h1{font:400 clamp(2.4rem,9vw,4.8rem)/1.15 Federo,serif;text-transform:uppercase;color:#fff;margin:0 0 6px;padding:0;letter-spacing:.01em}
 .mast p{font-family:Mukta,sans-serif;margin:0;color:#ff4d52}
 .st-key-main,.st-key-more{width:100%!important;background:#2a0b0d}
 .st-key-main{border-radius:8px 8px 0 0;border-bottom:1px solid #5a1a1d;margin-bottom:-1rem}
@@ -63,8 +64,11 @@ st.iframe("<div class='tradingview-widget-container'><div class='tradingview-wid
           "<script src='https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js' async>"
           + json.dumps(settings) + "</script></div>", height=80)
 
-with open("news.json") as f:
-    items = json.load(f)
+@st.cache_data(ttl=60, show_spinner="Fetching the latest news...")
+def load_news():  # reads the sources at most once a minute
+    return collector.latest()
+
+items = load_news()
 
 st.session_state.setdefault("main", "Top stories")
 
@@ -80,27 +84,33 @@ left, _ = st.columns([1, 3])
 states = sorted({s for i in items.values() for s in i["states"]})
 state = left.selectbox("State", ["All states"] + states, key="state", label_visibility="collapsed")
 
-pictured, plain = [], []
-for link, i in sorted(items.items(), key=lambda x: x[1]["time"], reverse=True):
-    if section not in (None, "Top stories") and section not in i["topics"]:
-        continue
-    if state != "All states" and state not in i["states"]:
-        continue
-    if re.search(r"[\u0900-\u0D7F]", i["title"]):  # skip Hindi and other Indian scripts
-        continue
-    when = datetime.fromtimestamp(i["time"], IST).strftime("%d %b, %H:%M")
-    photo = ""
-    if i.get("image"):
-        photo = f"<img src='{html.escape(i['image'])}' alt='' loading='lazy' referrerpolicy='no-referrer'>"
-    (pictured if photo else plain).append(
-        f"<a class='card' href='{html.escape(link)}' target='_blank' rel='noopener'>{photo}"
-        f"<div class='body'><small>{i.get('source', '')} · {when}</small>"
-        f"<b>{html.escape(i['title'])}</b><p>{html.escape(i.get('summary', ''))}</p></div></a>")
-    if len(pictured) + len(plain) == 90:
-        break
+@st.fragment(run_every=60)
+def show_stories():  # refreshes by itself every minute
+    items = load_news()
+    st.caption("Last checked " + datetime.now(IST).strftime("%H:%M:%S") + " IST")
+    pictured, plain = [], []
+    for link, i in sorted(items.items(), key=lambda x: x[1]["time"], reverse=True):
+        if section not in (None, "Top stories") and section not in i["topics"]:
+            continue
+        if state != "All states" and state not in i["states"]:
+            continue
+        if re.search(r"[\u0900-\u0D7F]", i["title"]):  # skip Hindi and other Indian scripts
+            continue
+        when = datetime.fromtimestamp(i["time"], IST).strftime("%d %b, %H:%M")
+        photo = ""
+        if i.get("image"):
+            photo = f"<img src='{html.escape(i['image'])}' alt='' loading='lazy' referrerpolicy='no-referrer'>"
+        (pictured if photo else plain).append(
+            f"<a class='card' href='{html.escape(link)}' target='_blank' rel='noopener'>{photo}"
+            f"<div class='body'><small>{i.get('source', '')} · {when}</small>"
+            f"<b>{html.escape(i['title'])}</b><p>{html.escape(i.get('summary', ''))}</p></div></a>")
+        if len(pictured) + len(plain) == 90:
+            break
 
-stories = (pictured + plain)[:60]
-if stories:
-    st.html("<div class='grid'>" + "".join(stories) + "</div>")
-else:
-    st.info("No stories here yet. Try another section or state.")
+    stories = (pictured + plain)[:60]
+    if stories:
+        st.html("<div class='grid'>" + "".join(stories) + "</div>")
+    else:
+        st.info("No stories here yet. Try another section or state.")
+
+show_stories()

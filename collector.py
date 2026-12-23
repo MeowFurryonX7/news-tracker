@@ -92,26 +92,13 @@ def picture(e):
 def has(word, text):
     return re.search(rf"\b{re.escape(word)}\b", text, re.I)
 
-fresh = {}
-for url, section, state in FEEDS:
-    feed = feedparser.parse(url, agent="Mozilla/5.0 (news reader)")
-    print(next(n for k, n in SOURCES.items() if k in url), section, state or "", len(feed.entries))
-    for e in feed.entries:
-        link, title = e.get("link"), e.get("title")
-        if not link or not title:
-            continue
-        summary = html.unescape(re.sub(r"<[^>]+>", "", e.get("summary", ""))).strip()
-        text = title + " " + summary
-        date = e.get("published_parsed")
-        item = fresh.setdefault(link, {
-            "title": title, "summary": summary[:160], "image": picture(e), "topics": [], "states": [],
-            "source": next(name for key, name in SOURCES.items() if key in url),
-            "time": calendar.timegm(date) if date else time.time()})
-        tags = {section} | {t for t, w in KEYWORDS.items() if any(has(x, text) for x in w.split(","))}
-        states = {s for s in STATES if has(s, text)} | ({state} if state else set())
-        states |= {s for s, c in CITIES.items() if any(has(x, text) for x in c.split(","))}
-        item["topics"] = sorted(tags | set(item["topics"]))
-        item["states"] = sorted(states | set(item["states"]))
+def download(url):  # give up on a slow source after 8 seconds
+    try:
+        request = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (news reader)"})
+        with urllib.request.urlopen(request, timeout=8) as reply:
+            return reply.read()
+    except Exception:
+        return b""
 
 def check_picture(item):
     if not item["image"]:
@@ -124,12 +111,51 @@ def check_picture(item):
     except Exception:
         item["image"] = ""
 
-with ThreadPoolExecutor(20) as pool:
-    list(pool.map(check_picture, fresh.values()))
+def collect(known):
+    """Read every source now. `known` holds stories already saved."""
+    fresh = {}
+    with ThreadPoolExecutor(12) as pool:
+        pages = list(pool.map(download, [f[0] for f in FEEDS]))
+    for (url, section, state), page in zip(FEEDS, pages):
+        entries = feedparser.parse(page).entries
+        source = next(n for k, n in SOURCES.items() if k in url)
+        print(source, section, state or "", len(entries))
+        for e in entries:
+            link, title = e.get("link"), e.get("title")
+            if not link or not title:
+                continue
+            summary = html.unescape(re.sub(r"<[^>]+>", "", e.get("summary", ""))).strip()
+            text = title + " " + summary
+            date = e.get("published_parsed")
+            old = known.get(link, {}).get("time", time.time())
+            item = fresh.setdefault(link, {
+                "title": title, "summary": summary[:160], "image": picture(e), "topics": [], "states": [],
+                "source": source, "time": min(calendar.timegm(date), time.time()) if date else old})
+            tags = {section} | {t for t, w in KEYWORDS.items() if any(has(x, text) for x in w.split(","))}
+            states = {s for s in STATES if has(s, text)} | ({state} if state else set())
+            states |= {s for s, c in CITIES.items() if any(has(x, text) for x in c.split(","))}
+            item["topics"] = sorted(tags | set(item["topics"]))
+            item["states"] = sorted(states | set(item["states"]))
+    new = []
+    for link, item in fresh.items():
+        if link in known and "image" in known[link]:
+            item["image"] = known[link]["image"]  # already checked
+        else:
+            new.append(item)
+    with ThreadPoolExecutor(20) as pool:
+        list(pool.map(check_picture, new))
+    return fresh
 
-path = pathlib.Path("news.json")
-items = json.loads(path.read_text()) if path.exists() else {}
-items.update(fresh)
-newest = sorted(items.items(), key=lambda x: x[1]["time"], reverse=True)[:3000]
-path.write_text(json.dumps(dict(newest)))
-print(len(newest), "stories saved")
+def saved():
+    path = pathlib.Path("news.json")
+    return json.loads(path.read_text()) if path.exists() else {}
+
+def latest():
+    items = saved()
+    items.update(collect(items))
+    return dict(sorted(items.items(), key=lambda x: x[1]["time"], reverse=True)[:3000])
+
+if __name__ == "__main__":  # used by the GitHub update
+    newest = latest()
+    pathlib.Path("news.json").write_text(json.dumps(newest))
+    print(len(newest), "stories saved")
