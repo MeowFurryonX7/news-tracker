@@ -48,11 +48,12 @@ button[data-variant="pills"] *{color:inherit!important}
 .st-key-state svg{color:var(--text)!important;fill:var(--text)}
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .card{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:12px;
- overflow:hidden;font-family:Mukta,sans-serif}
-.card:hover{border-color:#D71920}
+ overflow:hidden;font-family:Mukta,sans-serif;transition:transform .2s,box-shadow .2s,border-color .2s}
+@media(hover:hover){.card:hover{border-color:#D71920;transform:translateY(-5px);box-shadow:0 10px 22px rgba(215,25,32,.25)}}
 .card a.main{display:flex;flex-direction:column;flex:1;text-decoration:none;min-width:0}
-.card a.share{align-self:flex-end;margin:0 10px 8px;padding:2px 12px;border-radius:99px;background:#128C4A;
- color:#fff;font-size:.8rem;text-decoration:none}
+ .card a.share{align-self:flex-end;display:flex;align-items:center;justify-content:center;width:34px;height:34px;
+ margin:0 10px 8px;border-radius:50%;background:#128C4A;flex:0 0 auto}
+.card a.share img{width:19px;height:19px;margin:0;aspect-ratio:1;filter:brightness(0) invert(1)}
 .card img{display:block;width:100%;aspect-ratio:2/1;object-fit:cover}
 .body{padding:10px 12px;min-width:0}
 .body small{color:#D71920;display:block}
@@ -63,7 +64,7 @@ button[data-variant="pills"] *{color:inherit!important}
 @media(max-width:600px){
  .grid{grid-template-columns:minmax(0,1fr);gap:10px}
  .card a.main{flex-direction:row;align-items:center}
- .card img{width:112px;height:90px;flex:0 0 auto;margin-left:8px;border-radius:8px}
+ .card a.main img{width:112px;height:90px;flex:0 0 auto;margin-left:8px;border-radius:8px}
  .body{padding:8px 10px}.body b{font-size:.98rem}.body p{display:none}
  .stApp button[data-variant="pills"]{padding:4px 10px;min-height:32px}
 }
@@ -133,12 +134,26 @@ with row.popover("☰ More topics" if section in FRONT else "☰ " + section):
 states = sorted({s for i in items.values() for s in i["states"]})
 state = row.selectbox("State", ["All states"] + states, key="state", label_visibility="collapsed", width=240)
 
-def words(title):  # the meaningful words of a headline
-    skip = {"the", "a", "an", "to", "of", "in", "on", "for", "and", "as", "at", "is", "with", "after", "says", "live", "updates", "news"}
-    return {w.strip(".,:;!?'\"‘’“”()|-–—") for w in title.lower().split()} - skip - {""}
+SKIP = set("the a an to of in on for and as at is are was with after over from by his her its says said "
+           "live updates update news today watch video".split())
+SAME = {"dies": "died", "death": "died", "dead": "died", "passes": "died"}
 
-def repeated(new, seen):  # same story if most of the words match
-    return any(len(new & old) >= 0.6 * len(new | old) for old in seen)
+def words(title):  # the meaningful words of a headline
+    found = set()
+    for w in re.split(r"[\s\-–—:|,]+", title.lower()):
+        w = w.strip(".;!?'\"‘’“”()").removesuffix("'s").removesuffix("’s")
+        if w and w not in SKIP:
+            found.add(SAME.get(w, w))
+    return found
+
+def repeated(new, seen):  # the same event worded a little differently
+    for old in seen:
+        shared = new & old
+        if (len(shared) >= 0.45 * len(new | old)
+                or (len(shared) >= 4 and len(shared) >= 0.5 * min(len(new), len(old)))
+                or ("died" in shared and len(shared) >= 3)):  # two reports of one death
+            return True
+    return False
 
 @st.fragment(run_every=20)
 def show_stories():  # refreshes by itself every minute
@@ -173,7 +188,8 @@ def show_stories():  # refreshes by itself every minute
             f"<div class='card'><a class='main' href='{html.escape(link)}' target='_blank' rel='noopener'>{photo}"
             f"<div class='body'><small>{i.get('source', '')} · {when}</small>"
             f"<b>{html.escape(i['title'])}</b><p>{html.escape(i.get('summary', ''))}</p></div></a>"
-            f"<a class='share' href='{html.escape(share)}' target='_blank' rel='noopener'>Share on WhatsApp</a></div>")
+            f"<a class='share' href='{html.escape(share)}' target='_blank' rel='noopener' title='Share on WhatsApp' aria-label='Share on WhatsApp'>"
+            f"<img src='https://cdn.jsdelivr.net/npm/simple-icons@15.0.0/icons/whatsapp.svg' alt='WhatsApp'></a></div>")
     if tamil:
         st.subheader("Tamil news")
         st.html("<div class='grid'>" + "".join(tamil[:60]) + "</div>")
