@@ -51,9 +51,9 @@ button[data-variant="pills"] *{color:inherit!important}
  overflow:hidden;font-family:Mukta,sans-serif;transition:transform .2s,box-shadow .2s,border-color .2s}
 @media(hover:hover){.card:hover{border-color:#D71920;transform:translateY(-5px);box-shadow:0 10px 22px rgba(215,25,32,.25)}}
 .card a.main{display:flex;flex-direction:column;flex:1;text-decoration:none;min-width:0}
- .card a.share{align-self:flex-end;display:flex;align-items:center;justify-content:center;width:34px;height:34px;
+ .card a.share{align-self:flex-end;display:flex;align-items:center;justify-content:center;width:26px;height:26px;
  margin:0 10px 8px;border-radius:50%;background:#128C4A;flex:0 0 auto}
-.card a.share img{width:19px;height:19px;margin:0;aspect-ratio:1;filter:brightness(0) invert(1)}
+.card a.share img{width:14px;height:14px;margin:0;aspect-ratio:1;filter:brightness(0) invert(1)}
 .card img{display:block;width:100%;aspect-ratio:2/1;object-fit:cover}
 .body{padding:10px 12px;min-width:0}
 .body small{color:#D71920;display:block}
@@ -68,6 +68,15 @@ button[data-variant="pills"] *{color:inherit!important}
  .body{padding:8px 10px}.body b{font-size:.98rem}.body p{display:none}
  .stApp button[data-variant="pills"]{padding:4px 10px;min-height:32px}
 }
+[data-testid="stPopoverBody"]{border:1px solid var(--line)!important;border-top:3px solid #D71920!important;border-radius:14px!important}
+[data-testid="stPopoverBody"] [data-testid="stWidgetLabel"]{width:100%;border-bottom:1px solid var(--line);padding-bottom:4px;margin-bottom:6px}
+[data-testid="stPopoverBody"] [data-testid="stWidgetLabel"] p{color:#D71920;font:600 .8rem Mukta,sans-serif;text-transform:uppercase;letter-spacing:.08em}
+[data-testid="stPopoverBody"] div:has(>button[data-variant="pills"]){gap:8px;flex-wrap:wrap}
+[data-testid="stPopoverBody"] button[data-variant="pills"]{background:var(--bar)!important;border:1px solid var(--line)!important;
+ border-radius:10px!important;padding:6px 14px;margin:0;transition:transform .2s,box-shadow .2s,border-color .2s}
+@media(hover:hover){[data-testid="stPopoverBody"] button[data-variant="pills"]:hover{transform:translateY(-4px);
+ border-color:#D71920!important;box-shadow:0 8px 16px rgba(215,25,32,.3)}}
+[data-testid="stPopoverBody"] .stElementContainer,[data-testid="stPopoverBody"] .stButtonGroup{width:100%!important}
 </style>""")
 st.html(f"<div class='mast'><h1>{NAME}</h1><p>{TAGLINE}</p></div>")
 st.iframe("""<body style='margin:0;text-align:center;color:#888;font:13px sans-serif'><span id='t'></span>
